@@ -243,6 +243,12 @@ GitHub Actions builds release zips with:
 .github/workflows/release.yml
 ```
 
+The separate test release package workflow can build the same kind of zip for a branch or pull request without publishing a GitHub Release:
+
+```text
+.github/workflows/test-release.yml
+```
+
 To test zip creation before a release, run **Build release zip** manually from the GitHub Actions tab. Manual runs upload the zip as a workflow artifact and do not create a GitHub Release.
 
 To create a tagged release:

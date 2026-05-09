@@ -1,0 +1,75 @@
+name: Test release package
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_suffix:
+        description: Optional suffix for test package name
+        required: false
+        default: branch-test
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - "**"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare test package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $fileVersion = (Get-Content -Raw "VERSION").Trim()
+          if ([string]::IsNullOrWhiteSpace($fileVersion)) {
+            throw "VERSION file is empty."
+          }
+
+          $suffix = "${{ github.event.inputs.package_suffix }}"
+          if ([string]::IsNullOrWhiteSpace($suffix)) {
+            $suffix = "branch-test"
+          }
+
+          $safeRef = $env:GITHUB_REF_NAME -replace '[^A-Za-z0-9._-]', '-'
+          $version = "$fileVersion-$suffix-$safeRef-$env:GITHUB_RUN_NUMBER"
+          $packageName = "local-pdf-assistant-$version"
+          $stage = Join-Path $env:RUNNER_TEMP $packageName
+          $zipPath = Join-Path $env:RUNNER_TEMP "$packageName.zip"
+
+          New-Item -ItemType Directory -Path $stage | Out-Null
+          New-Item -ItemType Directory -Path (Join-Path $stage "docs") | Out-Null
+
+          Copy-Item -Path "app.py" -Destination $stage
+          Copy-Item -Path "Install.ps1" -Destination $stage
+          Copy-Item -Path "Run.ps1" -Destination $stage
+          Copy-Item -Path "README.md" -Destination $stage
+          Copy-Item -Path "LICENSE" -Destination $stage
+          Copy-Item -Path "VERSION" -Destination $stage
+          Copy-Item -Path "requirements.txt" -Destination $stage
+          Copy-Item -Path "language_config.json" -Destination $stage
+          Copy-Item -Path "pdf_rag" -Destination $stage -Recurse
+
+          @"
+          Put PDF files or whole folders containing PDF files here.
+          The app indexes PDFs recursively from this folder.
+          "@ | Set-Content -Path (Join-Path $stage "docs\README.txt") -Encoding UTF8
+
+          Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zipPath -Force
+          "PACKAGE_NAME=$packageName" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "ZIP_PATH=$zipPath" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Upload test artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PACKAGE_NAME }}
+          path: ${{ env.ZIP_PATH }}
+          if-no-files-found: error
