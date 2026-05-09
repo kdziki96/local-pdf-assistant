@@ -21,8 +21,11 @@ When installing Python, enable **Add python.exe to PATH**.
 Open PowerShell in the project folder and run:
 
 ```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\Install.ps1
 ```
+
+The execution policy command only affects the current PowerShell window. It helps on Windows systems where local scripts are blocked by default.
 
 The installer:
 
