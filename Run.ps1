@@ -8,6 +8,6 @@ if (-not (Test-Path $pythonExe)) {
 }
 
 Set-Location $root
-Write-Host "Starting PDF Knowledge Assistant..."
+Write-Host "Starting Local PDF Assistant..."
 Write-Host "Open this address in your browser: http://localhost:8000"
 & $pythonExe app.py

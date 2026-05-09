@@ -4,7 +4,7 @@ UI_HTML = """
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PDF Knowledge Assistant</title>
+  <title>Local PDF Assistant</title>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -259,7 +259,7 @@ UI_HTML = """
   <div class="shell">
     <header>
       <div>
-        <h1>PDF Knowledge Assistant</h1>
+        <h1>Local PDF Assistant</h1>
         <p>Ask questions from the PDFs in the local documents folder.</p>
       </div>
       <div class="status" aria-live="polite">

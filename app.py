@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from pdf_rag.core.version import get_version
 from pdf_rag.services.vector_store import close_qdrant
 from pdf_rag.web.routes import router
 
@@ -13,8 +14,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="PDF Knowledge Assistant",
-    version="1.0.0",
+    title="Local PDF Assistant",
+    version=get_version(),
     lifespan=lifespan,
 )
 app.include_router(router)

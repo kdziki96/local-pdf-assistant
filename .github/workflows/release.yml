@@ -26,12 +26,27 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
+          $fileVersion = (Get-Content -Raw "VERSION").Trim()
+          if ([string]::IsNullOrWhiteSpace($fileVersion)) {
+            throw "VERSION file is empty."
+          }
+
           $suffix = "${{ github.event.inputs.package_suffix }}"
           if ([string]::IsNullOrWhiteSpace($suffix)) {
             $suffix = "test"
           }
-          $version = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME } else { "manual-$suffix-$env:GITHUB_RUN_NUMBER" }
-          $packageName = "pdf-knowledge-assistant-$version"
+
+          if ($env:GITHUB_REF_TYPE -eq "tag") {
+            $expectedTag = "v$fileVersion"
+            if ($env:GITHUB_REF_NAME -ne $expectedTag) {
+              throw "Tag '$env:GITHUB_REF_NAME' does not match VERSION '$fileVersion'. Expected '$expectedTag'."
+            }
+            $version = $expectedTag
+          } else {
+            $version = "$fileVersion-$suffix-$env:GITHUB_RUN_NUMBER"
+          }
+
+          $packageName = "local-pdf-assistant-$version"
           $stage = Join-Path $env:RUNNER_TEMP $packageName
           $zipPath = Join-Path $env:RUNNER_TEMP "$packageName.zip"
 
@@ -42,6 +57,8 @@ jobs:
           Copy-Item -Path "Install.ps1" -Destination $stage
           Copy-Item -Path "Run.ps1" -Destination $stage
           Copy-Item -Path "README.md" -Destination $stage
+          Copy-Item -Path "LICENSE" -Destination $stage
+          Copy-Item -Path "VERSION" -Destination $stage
           Copy-Item -Path "requirements.txt" -Destination $stage
           Copy-Item -Path "language_config.json" -Destination $stage
           Copy-Item -Path "pdf_rag" -Destination $stage -Recurse

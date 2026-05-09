@@ -49,7 +49,7 @@ function Write-OllamaNetworkInstructions {
 	Write-Host "If Windows asks for network access, allow access on private networks."
 }
 
-Write-Host "PDF Knowledge Assistant setup"
+Write-Host "Local PDF Assistant setup"
 Write-Host "Project: $projectRoot"
 
 Write-Step "Preparing folders"

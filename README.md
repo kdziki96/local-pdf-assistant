@@ -1,14 +1,14 @@
-# PDF Knowledge Assistant
+# Local PDF Assistant
 
-PDF Knowledge Assistant is a local Windows-friendly app for asking questions about PDF documents. It uses Ollama for local AI models and stores its local vector index in Qdrant file storage under `data/qdrant`.
+Local PDF Assistant is a local Windows app for asking questions about PDF documents. It uses Ollama for local AI models and stores its local vector index in Qdrant file storage under `data/qdrant`.
 
-The app is designed to run locally on the user's machine, not as a hosted multi-user web service. It currently supports three document/answer languages: German, Polish, and English.
+The app is designed to run locally on the user's Windows machine, not as a hosted multi-user web service. It currently supports three document/answer languages: German, Polish, and English.
 
 It is designed for non-technical users: unzip the release, run the installer script, put PDFs in `docs`, open the browser UI, and index.
 
 ## Prerequisites
 
-Install these once:
+Install these once on Windows:
 
 - Windows PowerShell
 - Python 3.11 or newer: https://www.python.org/downloads/windows/
@@ -158,6 +158,7 @@ Runtime folders such as `.venv`, `data`, caches, and user PDFs are ignored by gi
 ## Project Structure
 
 - `app.py` starts FastAPI
+- `VERSION` contains the application version used by the app and release package
 - `pdf_rag/core/config.py` contains environment-based settings
 - `pdf_rag/core/schemas.py` contains request/response models and data classes
 - `pdf_rag/parsing/pdf_parser.py` extracts page-based text chunks from PDFs
@@ -247,14 +248,17 @@ To test zip creation before a release, run **Build release zip** manually from t
 To create a tagged release:
 
 ```powershell
+# Update VERSION first, for example to 1.0.0.
 git tag v1.0.0
 git push origin v1.0.0
 ```
 
+The tag must match the value in `VERSION` with a `v` prefix. For example, `VERSION` value `1.0.0` must be released with tag `v1.0.0`. Manual test packages also use `VERSION` in the artifact name, for example `local-pdf-assistant-1.0.0-test-123.zip`.
+
 The workflow publishes a GitHub Release asset named like:
 
 ```text
-pdf-knowledge-assistant-v1.0.0.zip
+local-pdf-assistant-v1.0.0.zip
 ```
 
 The zip excludes `.venv`, `data`, caches, and user PDFs. It includes an empty `docs` folder with a short note for end users.
