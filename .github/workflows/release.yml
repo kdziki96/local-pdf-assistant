@@ -1,0 +1,71 @@
+name: Build release zip
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_suffix:
+        description: Optional suffix for manual package name
+        required: false
+        default: test
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $suffix = "${{ github.event.inputs.package_suffix }}"
+          if ([string]::IsNullOrWhiteSpace($suffix)) {
+            $suffix = "test"
+          }
+          $version = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME } else { "manual-$suffix-$env:GITHUB_RUN_NUMBER" }
+          $packageName = "pdf-knowledge-assistant-$version"
+          $stage = Join-Path $env:RUNNER_TEMP $packageName
+          $zipPath = Join-Path $env:RUNNER_TEMP "$packageName.zip"
+
+          New-Item -ItemType Directory -Path $stage | Out-Null
+          New-Item -ItemType Directory -Path (Join-Path $stage "docs") | Out-Null
+
+          Copy-Item -Path "app.py" -Destination $stage
+          Copy-Item -Path "Install.ps1" -Destination $stage
+          Copy-Item -Path "Run.ps1" -Destination $stage
+          Copy-Item -Path "README.md" -Destination $stage
+          Copy-Item -Path "requirements.txt" -Destination $stage
+          Copy-Item -Path "language_config.json" -Destination $stage
+          Copy-Item -Path "pdf_rag" -Destination $stage -Recurse
+
+          @"
+          Put PDF files or whole folders containing PDF files here.
+          The app indexes PDFs recursively from this folder.
+          "@ | Set-Content -Path (Join-Path $stage "docs\README.txt") -Encoding UTF8
+
+          Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zipPath -Force
+          "PACKAGE_NAME=$packageName" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "ZIP_PATH=$zipPath" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PACKAGE_NAME }}
+          path: ${{ env.ZIP_PATH }}
+          if-no-files-found: error
+
+      - name: Publish GitHub release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME $env:ZIP_PATH --title $env:GITHUB_REF_NAME --notes "Release package for end users. Unzip, install prerequisites, then run Install.ps1."

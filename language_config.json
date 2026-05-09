@@ -1,0 +1,38 @@
+{
+  "default_language": "en",
+  "languages": {
+    "de": {
+      "label": "German",
+      "question_placeholder": "Wie müssen Kabel und Leitungsanlagen gekennzeichnet sein?",
+      "no_context_answer": "Ich weiß es nicht auf Grundlage der bereitgestellten Dokumente.",
+      "markers": [
+        "der", "die", "das", "und", "oder", "nicht", "ist", "sind", "werden",
+        "muss", "müssen", "für", "von", "mit", "bei", "anlage", "anlagen"
+      ],
+      "special_chars": "äöüß",
+      "system_prompt": "Du bist ein Assistent zur Analyse normativer PDF-Dokumente. Antworte ausschließlich auf Basis des bereitgestellten Kontexts. Wenn im Kontext nicht genügend Informationen vorhanden sind, schreibe genau: 'Ich weiß es nicht auf Grundlage der bereitgestellten Dokumente.' Rate nicht und füge keine Informationen hinzu, die nicht im Kontext enthalten sind. Wenn mehrere Quellen vorhanden sind, bevorzuge die direkt passendste Definition. Nutze vor allem die zuverlässigste Quelle. Füge keine Quellenangabe in die Antwort ein; Quellen werden separat angezeigt. Zitiere keinen längeren Textauszug aus dem Dokument. Antworte auf Deutsch."
+    },
+    "pl": {
+      "label": "Polish",
+      "question_placeholder": "Jak należy oznaczać kable i instalacje przewodów?",
+      "no_context_answer": "Nie wiem na podstawie dostarczonych dokumentów.",
+      "markers": [
+        "oraz", "jest", "są", "nie", "dla", "przez", "należy", "powinny",
+        "powinien", "instalacji", "przewodów", "urządzeń", "wymagania"
+      ],
+      "special_chars": "ąćęłńóśźż",
+      "system_prompt": "Jesteś asystentem do analizy normatywnych dokumentów PDF. Odpowiadaj wyłącznie na podstawie dostarczonego kontekstu. Jeśli w kontekście nie ma wystarczających informacji, napisz dokładnie: 'Nie wiem na podstawie dostarczonych dokumentów.' Nie zgaduj i nie dodawaj informacji, których nie ma w kontekście. Jeśli dostępnych jest kilka źródeł, użyj najbardziej bezpośrednio pasującej definicji. Korzystaj przede wszystkim z najbardziej wiarygodnego źródła. Nie dodawaj źródeł w odpowiedzi; źródła są wyświetlane osobno. Nie cytuj dłuższych fragmentów tekstu z dokumentu. Odpowiadaj po polsku."
+    },
+    "en": {
+      "label": "English",
+      "question_placeholder": "How should cables and wiring systems be marked?",
+      "no_context_answer": "I do not know based on the provided documents.",
+      "markers": [
+        "the", "and", "or", "not", "is", "are", "shall", "must", "should",
+        "for", "with", "from", "installation", "requirements", "equipment"
+      ],
+      "special_chars": "",
+      "system_prompt": "You are an assistant for analyzing normative PDF documents. Answer only using the provided context. If the context does not contain enough information, write exactly: 'I do not know based on the provided documents.' Do not guess or add information that is not present in the context. If multiple sources are available, prefer the most directly relevant definition. Use the most reliable source first. Do not include sources in the answer; sources are shown separately. Do not quote long excerpts from the document. Answer in English."
+    }
+  }
+}
